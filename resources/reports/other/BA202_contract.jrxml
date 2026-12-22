@@ -681,7 +681,7 @@
 				<text><![CDATA[附註:]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement x="0" y="36" width="440" height="20" uuid="f2a0d4d0-08b6-4909-af22-79471daec23f">
+				<reportElement x="0" y="36" width="440" height="28" uuid="f2a0d4d0-08b6-4909-af22-79471daec23f">
 					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
 				</reportElement>
 				<textElement textAlignment="Left" verticalAlignment="Top">
