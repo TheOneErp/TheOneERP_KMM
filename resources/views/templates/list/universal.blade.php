@@ -294,7 +294,7 @@
                 pagination: {},
                 paginationCount: 10,
                 filters : [],
-                sortBy: [],
+                sortBy: window.defaultSortBy || [],
 
                 filterForm : {
                     group:'0',
