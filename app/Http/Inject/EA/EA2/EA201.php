@@ -100,11 +100,41 @@ class EA201 extends InjectBase
 			$number = CommonController::generateDocumentNumber($pageId,'ship_code',$data['data']['ship_code']);
 			$data['data']['ship_code'] = $number;
 		}
+		// 同一產品填了正確庫存數時只能出現一次，否則差異量會重複計算
+		$seen = [];
+		foreach (($data['subData'][51] ?? []) as $row) {
+			$d = $row['data'];
+			if (empty($d['product_code'])) continue;
+			if (isset($seen[$d['product_code']]) && ($seen[$d['product_code']] || isset($d['correct_num']))) {
+				response()->json(['errors' => [['text' => '產品 '.$d['product_code'].' 重複，請合併成一列再填正確庫存數']]])->send();
+				die();
+			}
+			$seen[$d['product_code']] = !empty($seen[$d['product_code']]) || isset($d['correct_num']);
+		}
+		self::calcAdjustNum($data);
 		if ( !VerifyUtil::pageVerifyConfirmation($pageId) ) {
 			DB::beginTransaction();
 			self::bfSave($data);
             DB::commit();
         }   
+    }
+    // 新增時以存檔當下的庫存重算：數量 = 正確庫存數 - 目前庫存數
+    static private function calcAdjustNum(&$data)
+    {
+        if (($data['status'] ?? '') !== 'add' || empty($data['subData'][51])) return;
+        foreach ($data['subData'][51] as &$row) {
+            $d = &$row['data'];
+            if (!empty($d['product_code']) && isset($d['correct_num']) && is_numeric($d['correct_num'])) {
+                $stock = (float) DB::table('EA204_79')
+                    ->where('depot_code', $data['data']['depot_code'])
+                    ->where('product_code', $d['product_code'])->value('num');
+                $rate = (float) ($d['body_rate'] ?? 1) ?: 1;
+                $d['current_num'] = round($stock / $rate, 2);
+                $d['body_num'] = round((float) $d['correct_num'] - $d['current_num'], 2);
+            }
+            unset($d);
+        }
+        unset($row);
     }
     static public function beforeDatasetValidation(&$dataset, &$schema, &$rules, &$pageData)
     {

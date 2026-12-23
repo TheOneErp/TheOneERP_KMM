@@ -166,6 +166,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::group(['namespace' =>'EA'], function () {
                 //DA202
                 Route::post('getsafenum', 'EA2\EA204Controller@getsafenum')->name('inject.getsafenum');
+                Route::post('getStockNum', 'EA2\EA201Controller@getStockNum')->name('inject.getStockNum');
 
             });
             Route::group(['namespace' =>'GA'], function () {
